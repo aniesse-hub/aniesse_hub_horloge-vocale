@@ -1,0 +1,37 @@
+name: build flutter APK
+
+on:
+    push:
+    branches:
+        - main
+        - master
+
+jobs:
+    build:
+    runs-on: ubuntu-latest
+    steps:
+        - name: checkout code
+        uses: actions/checkout@v4
+
+        - name: set up java
+        uses: actions/setup-java@v4
+        with:
+            distribution: zulu
+            java-version: '17'
+
+        - name: set up flutter
+        uses: subosito/flutter-action@v2
+        with:
+            flutter-version: '3.24.5'
+
+        - name: install dependencies
+        run: flutter pub get
+
+        - name: build release APK
+        run: flutter build apk --release --split-per-abi
+
+        - name: upload APK
+        uses: actions/upload-artifact@v4
+        with:
+            name: app-release-apks
+            path: build/app/outputs/flutter-apk/*.apk
